@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02
+
+- nono-demo: `claude-nono` (`clno`) runs `disable-all-mcp.sh` before launch. The script adds every user-scope MCP server to `disabledMcpServers` for the current project, so servers start disabled. Enable one for a session with `/mcp`. The script uses `jq`, takes the project path as an argument, and reads `${CLAUDE_CONFIG_DIR:-~/.claude}/.claude.json`. If the write fails, the launch stops.
+
 ## 2026-11-19
 
 - zsh/git: Non-interactive zsh shells (for example, Neovim `:!`) now load the git aliases. The new `zsh/zshenv.symlink` (linked to `~/.zshenv`) keeps the `~/.cargo/env` line. It also sources every `topic/*.zshenv` file for every shell, interactive or not. The aliases and helper functions moved from `git/aliases.zsh` to `git/aliases.zshenv`. The file has no `.zsh` suffix on purpose, so the `topic/*.zsh` glob does not load it twice. `git/aliases.zsh` keeps only `GPG_TTY`. Run `script/bootstrap` to link `~/.zshenv`.

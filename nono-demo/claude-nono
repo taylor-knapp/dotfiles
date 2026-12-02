@@ -53,6 +53,9 @@ fi
 # Optional machine-specific setup (gitignored). Sourced, so it can export env vars and append to NONO_ARGS.
 [ -f "$NONO_DIR/personal-init.sh" ] && . "$NONO_DIR/personal-init.sh"
 
+# Turn off user-scope MCP servers for this project. Claude reads ~/.claude.json at startup, so this runs first.
+bash "$NONO_DIR/disable-all-mcp.sh" "$PWD"
+
 exec nono run -p claude-code \
   "${NONO_ARGS[@]}" \
   --open-port $AGATHA_PROXY_PORT -- \

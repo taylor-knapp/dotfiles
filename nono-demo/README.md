@@ -43,6 +43,7 @@ nono-demo/
 ├── README.md                     # This guide.
 ├── install.sh                    # Setup script. Run it from a normal terminal.
 ├── claude-nono                   # Launcher for Claude Code in the sandbox. Symlinked to ~/bin/clno.
+├── disable-all-mcp.sh            # Sets disabledMcpServers for the project. claude-nono runs it before launch.
 ├── alias.zsh                     # Alias for clno.
 ├── .env.template                 # Template for .env. Copy it to .env and fill it in.
 ├── personal-init.sh.template     # Template for personal-init.sh. Copy it to add machine-specific setup.
@@ -87,7 +88,7 @@ security add-generic-password -U -s nono -a github_commercetools -w "<token>"
 
 Pull the [uaa-shared](https://github.com/commercetools/uaa-shared) repo latest, and go to `taylor.knapp/nono`.
 
-Run the `sh install.sh` script to install nono and it's dependencies.
+Run the `sh install.sh` script to install nono and its dependencies.
 Run it from a normal terminal, not inside a Claude Code session. The GPG step prompts for a passphrase through pinentry, which cannot run inside a Claude session.
 - Add the new gpg key to github
 - Save the passphrase to dashlane.
@@ -125,10 +126,10 @@ In other words, profiles are
 While groups
 - deny access to specific sensitive dirs/files
 - allow access to specific required dirs/files
-- deny access to dangerous commands (e.g. `rm`, `sudo`, etc.)
+- deny access to dangerous commands (for example, `rm`, `sudo`, and others)
 
 We set up the following:
-- A `base` profile with general setup to facilitate node development (extends the `node-dev` profile)
+- A `base` profile with general setup to support node development (extends the `node-dev` profile)
 - A `commercetools` profile with ct specific stuff
 - A `nolabs-ai-claude` profile that copies the `nolabs-ai/claude` packaged profile but disables keychain access
 - A `personal` profile with your own personal stuff
@@ -169,4 +170,4 @@ claude-code
 ## Learnings
 
 - You must always use `environment.allow_vars` to allow nono to pass HOME so that it can expand in set_vars or file reads in command profiles. Otherwise, nono will not expand $HOME in set_vars or file reads.
-- Only a subset of env vars actually expand (e.g. HOME), and custome vars WILL NOT expand (e.g. GIT_SIGNING_KEY).
+- Only a subset of env vars actually expand (for example, HOME), and custome vars WILL NOT expand (for example, GIT_SIGNING_KEY).
