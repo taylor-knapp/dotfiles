@@ -12,6 +12,8 @@
 - nono: `nono-demo/` is now `nono/`, and the former `nono/` is now `nono-legacy/`. `nono/` is the primary setup. `nono-legacy/` keeps the personal launcher, the `opencode-sandboxed` and `mcp` profiles, and `nonop` until they are ported. See `nono/TODO.md`.
 - nono: Add `nono/TODO.md`, which lists the items still to port from `nono-legacy/`.
 - nono, claude, opencode, neovim: Comments and paths that named the old directories now name the directory that holds the file. `nono-legacy/install.sh`, `alias.zsh`, and `claude-nokeychain.sh` write to `nono-legacy/`. The `clp` and `nonop` aliases point to `nono-legacy/`, and `cln` points to `nono/`.
+- commercetools: If `serenity` is not on `PATH`, `commercetools/install.sh` installs it with Homebrew. The script runs `gcloud auth login` first. It then reads a two-minute token for the `homebrew-artifact-reader` service account and passes it to `brew install commercetools/tap/serenity`. Make sure that `gcloud` and `brew` are on `PATH` before you run `script/install`.
+- commercetools: If `taylor.knapp@commercetools.com` is not signed in on this Mac, `commercetools/install.sh` exits before any install step. The check reads `~/Library/Accounts/Accounts4.sqlite`. Run the script from a terminal outside Claude, because the nono sandbox blocks that path.
 
 ## 2026-12-02
 
