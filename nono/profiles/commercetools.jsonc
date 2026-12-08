@@ -5,15 +5,6 @@
     "description": "commercetools specific setup: Zscaler CA and GitHub credential"
   },
   "allow_launch_services": false,
-  "open_urls": {
-    // Allow commercetools auth endpoints for OAuth token capture when logging into mcps.
-    "allow_origins": [
-      "https://auth2.europe-west1.gcp.commercetools.com",
-      "https://auth2.eu-central-1.aws.commercetools.com",
-      "https://mcp.atlassian.com"
-    ],
-    "allow_localhost": false
-  },
   "filesystem": {
     // Zscaler root CA for TLS inspection. Export the value from keychain.
     // > security find-certificate -a -p -c "Zscaler Root CA" > ~/.certs/zscaler-root-ca.pem
@@ -48,8 +39,32 @@
       }
     },
     "allow_domain": [
-      "europe-npm.pkg.dev"
+      // ct domains
+      "commercetools.com",
+      "*.commercetools.com",
+      "escemo.com",
+      "*.escemo.com",
+      "circleci.com",
+      "*.circleci.com",
+
+      // Used for pnpm installs.
+      "europe-npm.pkg.dev",
+
+      // mcp login sites
+      "mcp.atlassian.com",
+      "mcp.slack.com",
+      "slack.com"
     ]
+  },
+  "open_urls": {
+    // Allow commercetools auth endpoints for OAuth token capture when logging into mcps.
+    "allow_origins": [
+      "https://auth2.europe-west1.gcp.commercetools.com",
+      "https://auth2.eu-central-1.aws.commercetools.com",
+      "https://mcp.atlassian.com",
+      "https://slack.com"
+    ],
+    "allow_localhost": false
   },
   "environment": {
     "allow_vars": [

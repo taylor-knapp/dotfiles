@@ -71,13 +71,6 @@
     // networks can be seen at https://github.com/nolabs-ai/nono/blob/main/crates/nono-cli/data/network-policy.json.
     // These are in addition to those.
     "allow_domain": [
-      // ct domains
-      "commercetools.com",
-      "*.commercetools.com",
-      "escemo.com",
-      "*.escemo.com",
-      "circleci.com",
-      "*.circleci.com",
 
       // trusted documentation sites
       "docs.github.com",
@@ -90,10 +83,7 @@
       "docs.cloud.google.com",
       "iterm2.com",
       "nono.sh",
-      "*.nono.sh",
-
-      // mcps and others
-      "mcp.atlassian.com"
+      "*.nono.sh"
     ]
   },
   "environment": {

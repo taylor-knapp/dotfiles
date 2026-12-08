@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+- claude: `claude/deploy.sh` merges `mcpServers` from `claude/.claude.json` and `claude/mcp.json` by server name. If `CLAUDE_CONFIG_DIR` is set, it writes the merged list to `$CLAUDE_CONFIG_DIR/.claude.json`. Otherwise, it writes to `~/.claude.json`. The merged list becomes the full `mcpServers` list. If a name exists in both files, the `mcp.json` entry wins. Servers that exist only in the target file are removed.
 - claude: The statusline reads the git branch in a subshell after `cd "$cwd"`, not with `git -C`. The nono sandbox denies `git -C`, so sandboxed sessions showed `(unknown)` for the branch and the folder name for the repo.
 - nono: Add `sync-nono`. `nono/sync-nono.sh` copies `nono/` to `~/code/ct/uaa-shared/taylor.knapp/nono`. It removes every excluded file from the destination, including `.env`, `personal-init.sh`, and `profiles/personal.jsonc`. Run `sync-nono -n` to preview the changes first.
 - nono: Remove `alias.zsh`, `path.zsh`, `TODO.md`, and the generated `profiles/nolabs-ai-claude.jsonc`. Run `sh install.sh` to regenerate the profile. Until then, the `claude-code` profile cannot extend it.
