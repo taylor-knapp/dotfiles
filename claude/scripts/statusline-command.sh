@@ -18,8 +18,8 @@
 #                Where compact_window = CLAUDE_CODE_AUTO_COMPACT_WINDOW (default: ctx_window)
 #                Color based on effective percentage (green <70%, yellow 70-89%, red >=90%)
 #   - $ [bar] Y%: Monthly oktapus budget used. Omitted when the budget cache has no data.
-#                Calculated as: spent / (spent + remaining) * 100
-#                Color based on the same percentage
+#                Used % = spent / (spent + remaining) * 100 (shown as the fill and the text)
+#                Color based on pace (see COLOR THRESHOLDS), not on the used %
 #                Over 90%, the reset hint follows: "♻️ oktapus budget reset" while the
 #                self reset is available. Once the self reset is used, "🙅‍♂️♻️" always shows.
 #   - $A session: Cost of this conversation
@@ -27,10 +27,11 @@
 #   - $D Mtok:   Base input price per million tokens for the current model
 #                Opus $4, Sonnet $2, Haiku $0.10 (green) up to 100K used tokens, $0.50 (red) above
 #
-# COLOR THRESHOLDS (same for all bars):
-#   Green  = <70%
-#   Yellow = 70-89%
-#   Red    = >=90%
+# COLOR THRESHOLDS:
+#   ctx bar: Green <70%, Yellow 70-89%, Red >=90% (effective ctx %)
+#   $ bar:   Green pace <90%, Yellow pace 90-100%, Red pace >100%
+#            Pace = projected month-end spend as a % of the budget:
+#            used % / share of the month elapsed (UTC, the budget resets 00:00 UTC on the 1st)
 #
 # DATA SOURCES:
 #   - oktapus budget --json: spent, remaining, selfResetAvailable, selfResetUsedAt
@@ -63,10 +64,12 @@ DIM=$'\033[38;2;73;80;87m'        # #212529 lightened
 RESET=$'\033[0m'
 
 # ==== Progress bar function ====
-# Args: $1=fill_pct (0-100), $2=color_pct (determines color threshold, 0-100)
+# Args: $1=fill_pct (0-100), $2=color_pct (determines color threshold, 0-100),
+#       $3=color (optional; when set, it replaces the threshold color)
 make_bar() {
     local fill_pct=${1:-0}
     local color_pct=${2:-$fill_pct}
+    local color=${3:-}
     local width=5
 
     local filled=$(( fill_pct * width / 100 ))
@@ -74,13 +77,14 @@ make_bar() {
     [[ $filled -gt $width ]] && filled=$width
     local empty=$(( width - filled ))
 
-    local color
-    if [[ $color_pct -ge 90 ]]; then
-        color="$RED"
-    elif [[ $color_pct -ge 70 ]]; then
-        color="$YELLOW"
-    else
-        color="$GREEN"
+    if [[ -z "$color" ]]; then
+        if [[ $color_pct -ge 90 ]]; then
+            color="$RED"
+        elif [[ $color_pct -ge 70 ]]; then
+            color="$YELLOW"
+        else
+            color="$GREEN"
+        fi
     fi
 
     local bar="" empty_bar="" i
@@ -264,6 +268,7 @@ fi
 # boosts, so this ratio holds without reading those fields.
 budget_available=false
 budget_percent=0
+budget_color=""
 budget_marker=""
 if [[ -f "$budget_cache_file" ]]; then
     {
@@ -288,6 +293,24 @@ if [[ -f "$budget_cache_file" ]]; then
             v = $budget_spent * 100 / total
             printf \"%.0f\", (v > 100 ? 100 : v)
         }")
+
+        # Pace check: projected month-end spend as a % of the budget, where
+        # projected = used % / share of the month elapsed. The month runs from
+        # 00:00 UTC on the 1st to 00:00 UTC on the next 1st, the same reset time.
+        month_start_epoch=$(date -u -v1d -v0H -v0M -v0S +%s)
+        next_month_start_epoch=$(date -u -v1d -v0H -v0M -v0S -v+1m +%s)
+        budget_pace_band=$(awk "BEGIN {
+            total = $budget_spent + $budget_remaining
+            elapsed = ($now_epoch - $month_start_epoch) / ($next_month_start_epoch - $month_start_epoch)
+            if (total <= 0 || elapsed <= 0) { print \"green\"; exit }
+            projected = $budget_spent * 100 / total / elapsed
+            if (projected > 100) print \"red\"; else if (projected >= 90) print \"yellow\"; else print \"green\"
+        }")
+        case "$budget_pace_band" in
+            red)    budget_color="$RED" ;;
+            yellow) budget_color="$YELLOW" ;;
+            *)      budget_color="$GREEN" ;;
+        esac
 
         if [[ -n "$self_reset_used_at" ]]; then
             budget_marker=" 🙅‍♂️♻️"
@@ -321,7 +344,7 @@ month_cost_display=$(printf "\$%.0f" "$month_cost")
 
 line1="${RESET}${model_display} | ${location} | ctx [${ctx_bar}${RESET}] ${ctx_effective_pct}%"
 if [[ "$budget_available" == "true" ]]; then
-    blk_bar=$(make_bar "$budget_percent" "$budget_percent")
+    blk_bar=$(make_bar "$budget_percent" "$budget_percent" "$budget_color")
     line1+=" | \$ [${blk_bar}${RESET}] ${budget_percent}%${budget_marker}"
 fi
 
