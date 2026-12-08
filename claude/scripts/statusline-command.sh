@@ -14,7 +14,8 @@
 #   - repo:      Git repository name
 #   - branch:    Current git branch
 #   - ctx [bar]: Context window usage relative to autocompact threshold
-#                Calculated as: used_tokens / compact_window * 100
+#                Calculated as: context_window.used_percentage (Claude Code computes it
+#                against the compact window)
 #                Where compact_window = CLAUDE_CODE_AUTO_COMPACT_WINDOW (default: ctx_window)
 #                Color based on effective percentage (green <70%, yellow 70-89%, red >=90%)
 #   - $ [bar] Y%: Monthly oktapus budget used. Omitted when the budget cache has no data.
@@ -119,7 +120,7 @@ make_bar() {
 
 # ==== Calculate effective ctx percentage ====
 # compact_window: token budget for compaction (defaults to full context window)
-# Effective % = used_tokens / compact_window * 100
+# Effective % = used_percentage, which Claude Code already computes against the compact window
 compact_window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-$context_total}"
 # Cap at actual context window
 if [[ "$compact_window" -gt "$context_total" ]] 2>/dev/null; then
@@ -139,20 +140,13 @@ if [[ "$compact_window" -gt 0 ]] 2>/dev/null; then
     ctx_size_k=$(( compact_window / 1000 ))
     model_display="$model_display (${ctx_size_k}K)"
 fi
-if [[ $compact_window -gt 0 ]] 2>/dev/null; then
-    ctx_effective_pct=$(awk "BEGIN {
-        used_tokens = $context_used * $context_total / 100
-        v = used_tokens / $compact_window * 100
-        printf \"%.0f\", (v > 100 ? 100 : v)
-    }")
-else
-    ctx_effective_pct=$context_used
-fi
+ctx_effective_pct=$context_used
+(( ctx_effective_pct > 100 )) && ctx_effective_pct=100
 
 # ==== Base token price (per million input tokens) ====
 # Opus and Sonnet have fixed prices. Haiku is tiered on used context tokens:
 # green $0.10 at or below 100K, red $0.50 above 100K.
-used_tokens=$(( context_used * context_total / 100 ))
+used_tokens=$(( context_used * compact_window / 100 ))
 base_token_segment=""
 case "$model" in
     *Opus*)   base_token_segment=" | \$4 Mtok" ;;
