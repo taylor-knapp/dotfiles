@@ -12,6 +12,9 @@
       // Allow claude to download auto-update versions.
       "~/.local/share/claude/versions"
     ],
+    "write_file": [
+      "~/.local/bin/claude"
+    ],
     "deny": [
        "$HOME/.gnupg-claude"
      ]
