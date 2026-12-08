@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-08
+
+- claude: The statusline `blk` section shows the monthly oktapus budget as `$ [bar] Y%`. The percentage is `spent / (spent + remaining)`. The 5-hour block percentage and reset hours are removed. Over 90%, the section shows `♻️ oktapus budget reset` until the self reset is used. After that, it always shows `🙅‍♂️♻️`. A new background cache, `/tmp/claude/statusline-budget-cache.json`, refreshes every 300 seconds from `oktapus budget --json`.
+- claude: The statusline no longer shows the block cost in the costs row or the weekly spend amount in the fallback path.
+- claude: The statusline drops the `wk` bar and its Anthropic usage API fetch. The script no longer reads `/tmp/claude/statusline-api-cache.json`.
+- claude: If `oktapus` is on `PATH`, the statusline uses the new layout. Otherwise, it runs `statusline-command-legacy.sh`, the original script from git `HEAD`, with the 5-hour block, weekly bar, and ccusage block cost.
+
 ## 2026-12-02
 
 - nono-demo: `claude-nono` (`clno`) runs `disable-all-mcp.sh` before launch. The script adds every user-scope MCP server to `disabledMcpServers` for the current project, so servers start disabled. Enable one for a session with `/mcp`. The script uses `jq`, takes the project path as an argument, and reads `${CLAUDE_CONFIG_DIR:-~/.claude}/.claude.json`. If the write fails, the launch stops.
