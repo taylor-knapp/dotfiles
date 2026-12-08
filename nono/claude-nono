@@ -1,82 +1,48 @@
 #!/bin/bash
-# Claude Code under nono. Successor to claudie's sandbox/claude-sandboxed.
-#   --directory-only  cwd + essentials only (profile claude-directory; no docker, no extra ~/code dirs)
-#   --online          allow all outbound domains (still proxied/audited)
-#   --login           run `claude auth login` first (standalone profile claude-login: claude + Keychain only), then session
-#   --no-omai        skip env from ~/.dotfiles/claude/omai/settings.json (local gateway)
-#   --playwright      start a chromium server outside the sandbox, pass PLAYWRIGHT_WS_ENDPOINT in
-#   --allow-dir=PATH  grant rw to PATH (nono --allow) + claude --add-dir; repeatable
-# Everything else passes through to claude.
+# Start Claude Code sandboxed by nono. All arguments pass through to claude.
+
 set -euo pipefail
 
+# Set the current directory to the script's location, so that relative paths work.
 NONO_DIR="$(dirname "$(realpath "$0")")"
-CT_ROOT="$HOME/code/ct"
-PROFILE=claude-sandboxed
-NONO_ARGS=(--trust-proxy-ca --allow-cwd)  # proxy CA in keychain -> Go CLIs (gh) trust it
-CLAUDE_ARGS=()
-USE_OMAI=true PLAYWRIGHT=false LOGIN=false
-for a in "$@"; do
-  case "$a" in
-    --directory-only|--directory) PROFILE=claude-directory ;;
-    --online) NONO_ARGS+=(--allow-domain '*') ;;
-    --login) LOGIN=true ;;
-    --no-omai) USE_OMAI=false ;;
-    --playwright) PLAYWRIGHT=true ;;
-    --allow-dir=*) d="${a#*=}"; NONO_ARGS+=(--allow "$d"); CLAUDE_ARGS+=(--add-dir "$d") ;;
-    *) CLAUDE_ARGS+=("$a") ;;
-  esac
-done
 
-# Refuse the personal account before any side effects (login, playwright, MCP config).
-# Missing login or failed status gives no email, so the check passes.
-account="$(claude auth status --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("email") or "")' 2>/dev/null || true)"
-if [ "$account" = "taylor.r.knapp@gmail.com" ]; then
-  echo "[claude-nono] refusing to run as $account (claude auth status --json); log out or switch accounts first" >&2
-  exit 1
-fi
+# Load machine-specific values from .env, and export any required 
+# for nono and claude to work at runtime.
+[ -f "$NONO_DIR/.env" ] || { echo "missing $NONO_DIR/.env (copy .env.template)" >&2; exit 1; }
+set -a; . "$NONO_DIR/.env"; set +a
+# Annoyingly, nono won't expand a generic env var so we have to export it specifically.
+export GIT_CONFIG_VALUE_6=$GIT_SIGNING_KEY
 
+NONO_ARGS=(--trust-proxy-ca --allow-cwd --credential github)  # proxy CA in keychain -> Go CLIs (gh) trust it
+
+# Log file set (nono reads NONO_LOG_FILE itself): enable trace-level logs.
+if [ -n "${NONO_LOG_FILE:-}" ]; then NONO_ARGS+=(-vvv); fi
+
+#### REQUIRES SETUP ####
+# Export the github token, which nono will inject into any github requests.
+export GITHUB_TOKEN="$(security find-generic-password -s nono -a github_commercetools -w 2>/dev/null || true)"
+
+#### REQUIRES SETUP ####
 # Commit signing reaches gpg-agent through the sandbox socket in ~/.gnupg-claude (agent-base git.session env).
 # The agent runs outside the sandbox, so start it here; gpgconf --launch is a no-op when it is already up.
 GNUPGHOME="$HOME/.gnupg-claude" gpgconf --launch gpg-agent
 
-# localhost port from a URL (gateway / playwright ws endpoint)
-url_port() { python3 -c 'import sys,urllib.parse as u;print(u.urlparse(sys.argv[1]).port or "")' "$1"; }
+###
+# OMAI settings are merged with claude settings via the --settings flag.
+# However, we need to tell nono (a) auth is handled via a token and (b) to open the port for the gateway URL.
+# (if we don't set the dummy token, nono automatiacally enables --allow-launch-services, which we don't want)
+###
+export ANTHROPIC_AUTH_TOKEN="ignored"
+AGATHA_PROXY_PORT="$(grep ANTHROPIC_BASE_URL "$OMAI_SETTINGS" | grep -oE ':[0-9]+' | tr -d ':')"
 
-# omai: pass settings.json as --settings (session-only env: gateway URL/token/models).
-OMAI="$HOME/.dotfiles/claude/omai/settings.json"
-OMAI_ARGS=()
-if [ "$USE_OMAI" = true ] && [ -s "$OMAI" ]; then
-  export ANTHROPIC_AUTH_TOKEN="ignored"
-  OMAI_ARGS=(--settings "$OMAI")
-  url="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["env"]["ANTHROPIC_BASE_URL"])' "$OMAI")"
-  port="$(url_port "$url")"
-  [ -n "$port" ] && NONO_ARGS+=(--open-port "$port")
-fi
 
-# AG MCP client secrets: base64(client_id:secret) per keystore account (service nono), exported as AG_<ACCOUNT>_SECRET.
-# Not in the mcp profile: env_credentials turn into phantoms once agent-base has any command_policies entry (see nono/AGENTS.md).
-# A missing item only skips that AG server; mcp-wrapper-ag.sh then fails with its own error.
-for acct in ag_tk_1 ag_tk_all ag_nico_test_project_tk_all ag_audit_log_aws_test_tk_all; do
-  secret="$(security find-generic-password -s nono -a "$acct" -w 2>/dev/null || true)"
-  if [ -z "$secret" ]; then
-    echo "[claude-nono] keystore item nono/$acct not found; its AG MCP server will fail" >&2
-    continue
-  fi
-  export "$(printf '%s' "$acct" | tr 'a-z' 'A-Z')_SECRET=$secret"
-done
-
-# Separate standalone login sandbox (claude install, ~/.claude, Keychain, claude hosts,
-# callback listener, browser open) runs `claude auth login`; no cwd, no agent-base.
-# Login lands in host Keychain; later sessions' oauth_capture store reads it host-side.
-if [ "$LOGIN" = true ]; then
-  nono -s run -p claude-login --allow-launch-services --trust-proxy-ca -- claude auth login
-  # Because we don't allow the regular sandbox profile access to the Keychain, we must export the credentials to a file that claude uses for storage if it doesn't have keychain access.
-  # These values are actually the phantoms produced by nono, and the real values are stored in local nono state, ~/.local/state/nono/oauth-capture/providers.json.
-  security find-generic-password -s "Claude Code-credentials" -w > ~/.claude/.credentials.json
-fi
-
-# Per-repo grants (profile globs like $HOME/code/*-worktrees hang nono 0.79).
-# main = repo owning the shared .git, so this also works from inside a worktree.
+###
+# To facilitate cross-worktree and other ct repo access, we do the following here:
+# 1. If the current directory is inside a git repo, find the main repo (the one with the shared .git dir).
+# 2. If the main repo has a worktrees dir, grant nono read access.
+# 3. If the current directory is a worktree, grant nono read access to the main repo.
+# 4. If the main repo is inside $CT_ROOT, grant nono read access to $CT_ROOT.
+###
 if common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
   main="$(dirname "$common")"
   [ -d "$main-worktrees" ] && NONO_ARGS+=(--allow "$main-worktrees")
@@ -84,50 +50,13 @@ if common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
   case "$main/" in "$CT_ROOT"/*) NONO_ARGS+=(--read "$CT_ROOT") ;; esac
 fi
 
-# Playwright server runs OUTSIDE the sandbox (full network); claude connects via ws on localhost.
-if [ "$PLAYWRIGHT" = true ]; then
-  PW_BIN="${CLAUDE_PLAYWRIGHT_BIN:-$(command -v playwright || true)}"
-  [ -x "$PW_BIN" ] || { echo "[claude-nono] playwright not found at $PW_BIN (set CLAUDE_PLAYWRIGHT_BIN)" >&2; exit 1; }
-  mkdir -p /tmp/claude
-  PW_LOG="/tmp/claude/playwright-$$.log"
-  "$PW_BIN" launch-server --browser chromium >"$PW_LOG" 2>&1 &
-  PW_PID=$!
-  trap 'kill "$PW_PID" 2>/dev/null || true' EXIT
-  PLAYWRIGHT_WS_ENDPOINT=""
-  for _ in $(seq 1 100); do
-    PLAYWRIGHT_WS_ENDPOINT="$(grep -oE 'ws://[^[:space:]]+' "$PW_LOG" 2>/dev/null | head -1 || true)"
-    [ -n "$PLAYWRIGHT_WS_ENDPOINT" ] && break
-    kill -0 "$PW_PID" 2>/dev/null || break
-    sleep 0.1
-  done
-  if [ -z "$PLAYWRIGHT_WS_ENDPOINT" ]; then
-    echo "[claude-nono] playwright server gave no ws endpoint within 10s (first run: $PW_BIN install chromium)" >&2
-    cat "$PW_LOG" >&2
-    exit 1
-  fi
-  export PLAYWRIGHT_WS_ENDPOINT
-  NONO_ARGS+=(--open-port "$(url_port "$PLAYWRIGHT_WS_ENDPOINT")")
-  echo "[claude-nono] Playwright server: $PLAYWRIGHT_WS_ENDPOINT" >&2
-fi
+# Optional machine-specific setup (gitignored). Sourced, so it can export env vars and append to NONO_ARGS.
+[ -f "$NONO_DIR/personal-init.sh" ] && . "$NONO_DIR/personal-init.sh"
 
-# MCP servers off by default for this project; must run before claude reads ~/.claude.json.
-printf '{"cwd":%s}' "$(python3 -c 'import json,os;print(json.dumps(os.getcwd()))')" \
-  | bash "$NONO_DIR/disable-all-mcp.sh" || true
+# Turn off user-scope MCP servers for this project. Claude reads ~/.claude.json at startup, so this runs first.
+bash "$NONO_DIR/disable-all-mcp.sh" "$PWD"
 
-# GitHub token for this repo's owner (custom_credentials in agent-base); none for other owners.
-owner="$(git remote get-url origin 2>/dev/null | sed -E 's#.*github.com[:/]([^/]+)/.*#\1#' || true)"
-case "$owner" in
-  commercetools) NONO_ARGS+=(--credential github_commercetools) ;;
-  taylor-knapp)  NONO_ARGS+=(--credential github_personal) ;;
-esac
-
-# Repo-local .nono.json (repo root, else cwd) layers on top of $PROFILE.
-LOCAL="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.nono.json"
-if [ -f "$LOCAL" ]; then
-  NONO_ARGS+=(--extends "$PROFILE")
-  PROFILE="$LOCAL"
-  echo "[claude-nono] Local profile: $LOCAL" >&2
-fi
-
-# Not exec'd: EXIT trap must stop the playwright server.
-nono run -p "$PROFILE" "${NONO_ARGS[@]}" -- claude --permission-mode auto ${OMAI_ARGS[@]+"${OMAI_ARGS[@]}"} ${CLAUDE_ARGS[@]+"${CLAUDE_ARGS[@]}"}
+exec nono run -p claude-code \
+  "${NONO_ARGS[@]}" \
+  --open-port $AGATHA_PROXY_PORT -- \
+  claude --permission-mode auto --settings "$OMAI_SETTINGS" "$@"
