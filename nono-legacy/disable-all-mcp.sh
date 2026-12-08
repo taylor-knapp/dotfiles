@@ -2,7 +2,7 @@
 #
 # Disable every MCP server by default for a project.
 #
-# Invoked by nono/claude-nono (copied from claudie hooks/) BEFORE `claude` launches (NOT a hook):
+# Invoked by nono-legacy/claude-nono (copied from claudie hooks/) BEFORE `claude` launches (NOT a hook):
 # MCP servers connect at startup before SessionStart hooks fire, so a hook
 # write lands too late. The wrapper runs first, outside the sandbox, so the
 # disable list is in place when claude reads ~/.claude.json.

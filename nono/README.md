@@ -39,12 +39,12 @@ clno
 ## Layout
 
 ```
-nono-demo/
+nono/
 ├── README.md                     # This guide.
+├── TODO.md                       # Items still to port from nono-legacy.
 ├── install.sh                    # Setup script. Run it from a normal terminal.
-├── claude-nono                   # Launcher for Claude Code in the sandbox. Symlinked to ~/bin/clno.
+├── claude-nono                   # Launcher for Claude Code in the sandbox. Symlinked to ~/.nono/bin/clno.
 ├── disable-all-mcp.sh            # Sets disabledMcpServers for the project. claude-nono runs it before launch.
-├── alias.zsh                     # Alias for clno.
 ├── .env.template                 # Template for .env. Copy it to .env and fill it in.
 ├── personal-init.sh.template     # Template for personal-init.sh. Copy it to add machine-specific setup.
 ├── .gitignore                    # Keeps local and generated files out of git.

@@ -9,7 +9,7 @@ require('claudecode').setup({
   terminal = {
     provider = 'none',
   },
-  -- Narrow window so nono can allow just these localhost ports (nono/profiles/agent-base.jsonc open_port_range).
+  -- Narrow window so nono can allow just these localhost ports (open_port_range in nono/profiles/personal.jsonc).
   port_range = { min = 10000, max = 10999 },
 })
 

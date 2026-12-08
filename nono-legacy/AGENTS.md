@@ -15,7 +15,7 @@ nono profile groups <name>            # Rules in one group
 `profile.schema.json` is a local copy of `nono profile schema`. If nono is updated, regenerate it:
 
 ```sh
-nono profile schema > nono/profile.schema.json
+nono profile schema > nono-legacy/profile.schema.json
 ```
 
 ## Inspect and validate

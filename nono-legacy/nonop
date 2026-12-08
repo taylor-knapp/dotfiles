@@ -1,6 +1,6 @@
 #!/bin/bash
 # Promote a .jsonc profile draft into dotfiles (`nono profile promote` only reads .json drafts).
-#   nonop <name>   ~/.config/nono/profile-drafts/<name>.jsonc -> nono/profiles/<name>.jsonc
+#   nonop <name>   ~/.config/nono/profile-drafts/<name>.jsonc -> nono-legacy/profiles/<name>.jsonc
 # Refuses if the live profile changed since the draft's .base hash. Validates, shows diff, asks,
 # then removes the draft. Run outside the sandbox: profiles/ is read-only inside.
 set -euo pipefail

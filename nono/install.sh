@@ -6,8 +6,8 @@
 # 3. Keep ~/.claude/settings.json linked to its source file (if it was a symlink).
 # 4. Copy the claude pack profile to a keychain-free version (re-run after `nono update`).
 # 5. Copy the sandbox npm config (lib/npmrc) to ~/.nono.npmrc.
-# 6. Install lib/nono-gcp-npm-token-helper to ~/bin.
-# 7. Symlink the claude-nono launcher to ~/bin/clno.
+# 6. Install lib/nono-gcp-npm-token-helper to ~/.nono/bin.
+# 7. Symlink the claude-nono launcher to ~/.nono/bin/clno.
 # 8. Update nono profile json schema to the latest version.
 # 9. Symlink profiles into nono config directory.
 # 10. Setup dedicated gnupg key for claude for signed commits.
@@ -53,7 +53,7 @@ NONO_DIR="$(cd $(dirname "$0") && pwd)"
 # Sandbox npm config. The commercetools profile points pnpm at ~/.nono.npmrc.
 cp "$NONO_DIR/lib/npmrc" "$HOME/.nono.npmrc"
 
-# GCP token helper for the gcp_npm credential (commercetools profile runs $HOME/bin/nono-gcp-npm-token-helper).
+# GCP token helper for the gcp_npm credential.
 mkdir -p "$HOME/.nono/bin"
 install -m 755 "$NONO_DIR/lib/nono-gcp-npm-token-helper" "$HOME/.nono/bin/nono-gcp-npm-token-helper"
 

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Generate nono/profiles/claude-nokeychain.jsonc from the nolabs-ai/claude
+# Generate nono-legacy/profiles/claude-nokeychain.jsonc from the nolabs-ai/claude
 # pack profile, minus its ~/Library/Keychains allow + bypass_protection.
 # Re-run after `nono update`.
 set -e
 pack="$HOME/.config/nono/packages/nolabs-ai/claude"
-out="$HOME/.dotfiles/nono/profiles/claude-nokeychain.jsonc"
+out="$HOME/.dotfiles/nono-legacy/profiles/claude-nokeychain.jsonc"
 jq --arg pack "$pack" '
   def nokc: map(select((.path? // .) != "$HOME/Library/Keychains"));
   {"$schema": "../profile.schema.json"} + .

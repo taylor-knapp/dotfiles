@@ -1,5 +1,6 @@
 #!/bin/bash
 # OpenCode under nono (profile opencode-sandboxed). Server and TUI both run inside the sandbox.
+# The opencode-sandboxed profile exists only in nono-legacy/profiles until it is ported (see nono/TODO.md).
 #   --online          allow all outbound domains (still proxied/audited)
 #   --allow-dir=PATH  grant rw to PATH (nono --allow); repeatable
 #   --no-omai         skip the omai config dir (opencode/omai) and the oktapus proxy port

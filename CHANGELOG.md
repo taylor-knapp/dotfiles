@@ -6,6 +6,9 @@
 - claude: The statusline no longer shows the block cost in the costs row or the weekly spend amount in the fallback path.
 - claude: The statusline drops the `wk` bar and its Anthropic usage API fetch. The script no longer reads `/tmp/claude/statusline-api-cache.json`.
 - claude: If `oktapus` is on `PATH`, the statusline uses the new layout. Otherwise, it runs `statusline-command-legacy.sh`, the original script from git `HEAD`, with the 5-hour block, weekly bar, and ccusage block cost.
+- nono: `nono-demo/` is now `nono/`, and the former `nono/` is now `nono-legacy/`. `nono/` is the primary setup. `nono-legacy/` keeps the personal launcher, the `opencode-sandboxed` and `mcp` profiles, and `nonop` until they are ported. See `nono/TODO.md`.
+- nono: Add `nono/TODO.md`, which lists the items still to port from `nono-legacy/`.
+- nono, claude, opencode, neovim: Comments and paths that named the old directories now name the directory that holds the file. `nono-legacy/install.sh`, `alias.zsh`, and `claude-nokeychain.sh` write to `nono-legacy/`. The `clp` and `nonop` aliases point to `nono-legacy/`, and `cln` points to `nono/`.
 
 ## 2026-12-02
 

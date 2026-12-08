@@ -2,7 +2,7 @@
 # Wrapper: fetch fresh OAuth token via client_credentials, run SSE bridge.
 # Usage: mcp-wrapper-ag.sh <path-to-env-file>
 # Env file must define: SERVER_NAME, MCP_URL, AUTH_URL, SCOPE
-# AG_<SERVER_NAME>_SECRET (uppercased, - -> _) holds base64(client_id:secret), exported by nono/claude-nono
+# AG_<SERVER_NAME>_SECRET (uppercased, - -> _) holds base64(client_id:secret), exported by nono/personal-init.sh
 # from keystore entry ag_${SERVER_NAME//-/_}
 
 set -euo pipefail
@@ -47,7 +47,7 @@ CLIENT_SECRET="${!SECRET_VAR:-}"
 log "secret var $SECRET_VAR length=${#CLIENT_SECRET}"
 
 if [ -z "$CLIENT_SECRET" ]; then
-  log "Error: $SECRET_VAR not set. Add base64(client_id:secret) to the nono keystore and list the account in nono/claude-nono:"
+  log "Error: $SECRET_VAR not set. Add base64(client_id:secret) to the nono keystore and list the account in nono/personal-init.sh:"
   log "  security add-generic-password -U -s nono -a ag_${SERVER_NAME//-/_} -w <base64>"
   exit 1
 fi

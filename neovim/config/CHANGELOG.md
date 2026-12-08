@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- claudecode.nvim: The `port_range` comment (`lua/plugins/claudecode.lua`) names `nono/profiles/personal.jsonc` as the file that holds `open_port_range`. The old `agent-base.jsonc` path moved to `nono-legacy/`. No setting changed.
+
 ## 2026-11-19
 
 - `<leader>ghw`, `<leader>ghf`, and `<leader>ghl` reuse the diffview tab they opened (`init.lua`). `DiffviewOpen` and `DiffviewFileHistory` open a new tabpage on each call (`scene/view.lua`). The mapping stores one tabpage per target: the working tree, the repo log, and each file for `<leader>ghf`. If the stored tabpage still holds a view, the mapping switches to it. If not, the mapping runs the command and stores the new tabpage. Views opened with the command line are not reused. Concepts: `nvim_tabpage_is_valid()`, `nvim_set_current_tabpage()`, Lua tables as state.

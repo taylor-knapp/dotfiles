@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-# Set the current directory to the script's location, so that relative paths work.
+# Resolve the script's real directory, so the .env file is found through symlinks.
 NONO_DIR="$(dirname "$(realpath "$0")")"
 
 # Load machine-specific values from .env, and export any required 

@@ -113,7 +113,7 @@
     }
   },
   // Any live entry below (gpg) makes env_credentials in profiles that extend this one resolve to phantoms.
-  // Keep AG secrets out of env_credentials; claude-nono exports them instead. See nono/AGENTS.md.
+  // Keep AG secrets out of env_credentials; personal-init.sh exports them instead. See nono/AGENTS.md.
   "command_policies": {
     "commands": {
       // Session can read .git/config but not write it (seatbelt deny); mediated git can, but only

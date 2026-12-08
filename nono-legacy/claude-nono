@@ -54,7 +54,7 @@ if [ "$USE_OMAI" = true ] && [ -s "$OMAI" ]; then
 fi
 
 # AG MCP client secrets: base64(client_id:secret) per keystore account (service nono), exported as AG_<ACCOUNT>_SECRET.
-# Not in the mcp profile: env_credentials turn into phantoms once agent-base has any command_policies entry (see nono/AGENTS.md).
+# Not in the mcp profile: env_credentials turn into phantoms once agent-base has any command_policies entry (see nono-legacy/AGENTS.md).
 # A missing item only skips that AG server; mcp-wrapper-ag.sh then fails with its own error.
 for acct in ag_tk_1 ag_tk_all ag_nico_test_project_tk_all ag_audit_log_aws_test_tk_all; do
   secret="$(security find-generic-password -s nono -a "$acct" -w 2>/dev/null || true)"

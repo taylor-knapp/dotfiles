@@ -29,7 +29,7 @@
   // Cached 30 min: Google access tokens last 1 hour.
   "credential_capture": {
     "gcp_npm": {
-      "command": ["$HOME/bin/nono-gcp-npm-token-helper"],
+      "command": ["$HOME/.nono/bin/nono-gcp-npm-token-helper"],
       "timeout_secs": 30,
       "ttl_secs": 1800
     }
