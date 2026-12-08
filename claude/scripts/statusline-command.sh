@@ -5,7 +5,7 @@
 #
 # OUTPUT FORMAT:
 #   Line 1: Model (CtxSize) | repo (branch) | ctx [bar] X% | $ [bar] Y% [reset hint]
-#   Line 2: Costs: $A session | $C mo | $D Mtok
+#   Line 2: Costs: $A session | $B day | $C mo | $D Mtok
 #
 # COMPONENTS:
 #   - Model:     Current Claude model (e.g., "Opus 4.6")
@@ -23,6 +23,7 @@
 #                Over 90%, the reset hint follows: "♻️ oktapus budget reset" while the
 #                self reset is available. Once the self reset is used, "🙅‍♂️♻️" always shows.
 #   - $A session: Cost of this conversation
+#   - $B day:    Cost of the current local day (from ccusage daily data)
 #   - $C mo:     Cost over last 30 days (from ccusage)
 #   - $D Mtok:   Base input price per million tokens for the current model
 #                Opus $4, Sonnet $2, Haiku $0.10 (green) up to 100K used tokens, $0.50 (red) above
@@ -320,15 +321,23 @@ if [[ -f "$budget_cache_file" ]]; then
     fi
 fi
 
-# ==== Read ccusage data (monthly cost) ====
+# ==== Read ccusage data (day and monthly cost) ====
+# One jq pass returns both values, one per line. The day is the local date, the same
+# clock ccusage uses for its daily periods.
 month_cost="0"
+day_cost="0"
 if [[ -f "$ccusage_cache_file" ]]; then
-    # Compute the 30-day cutoff inside jq so we skip a `date` fork too.
-    month_cost=$(jq -r '
+    {
+        read -r month_cost
+        read -r day_cost
+    } <<<"$(jq -r '
         (now - 30 * 86400 | strftime("%Y-%m-%d")) as $d |
-        ([.daily.daily[] | select(.period >= $d) | .totalCost] | add // 0)
-    ' < "$ccusage_cache_file" 2>/dev/null)
+        (now | localtime | strftime("%Y-%m-%d")) as $today |
+        ([.daily.daily[] | select(.period >= $d) | .totalCost] | add // 0),
+        ([.daily.daily[] | select(.period == $today) | .totalCost] | add // 0)
+    ' < "$ccusage_cache_file" 2>/dev/null)"
     month_cost="${month_cost:-0}"
+    day_cost="${day_cost:-0}"
 fi
 
 # ==== Staleness indicator ====
@@ -340,6 +349,7 @@ fi
 # ==== Output ====
 ctx_bar=$(make_bar "$ctx_effective_pct" "$ctx_effective_pct")
 session_cost_display=$(printf "\$%.2f" "$session_cost")
+day_cost_display=$(printf "\$%.2f" "$day_cost")
 month_cost_display=$(printf "\$%.0f" "$month_cost")
 
 line1="${RESET}${model_display} | ${location} | ctx [${ctx_bar}${RESET}] ${ctx_effective_pct}%"
@@ -348,6 +358,6 @@ if [[ "$budget_available" == "true" ]]; then
     line1+=" | \$ [${blk_bar}${RESET}] ${budget_percent}%${budget_marker}"
 fi
 
-line2="Costs: ${session_cost_display} session | ${month_cost_display} mo${cc_stale}${base_token_segment}${RESET}"
+line2="Costs: ${session_cost_display} session | ${day_cost_display} day | ${month_cost_display} mo${cc_stale}${base_token_segment}${RESET}"
 
 printf '%s\n%s' "$line1" "$line2"
