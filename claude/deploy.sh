@@ -12,9 +12,7 @@ ln -sf "$REPO_DIR/settings.json" "$CLAUDE_HOME/settings.json"
 
 # Merge mcpServers from .claude.json and mcp.json in this topic by server name,
 # then replace mcpServers in the active Claude config file with the merged list.
-# The active file is $CLAUDE_CONFIG_DIR/.claude.json when that variable is set,
-# otherwise ~/.claude.json. On a name clash, the mcp.json entry wins.
-CLAUDE_JSON="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+CLAUDE_JSON="${HOME}/.claude/.claude.json"
 if [ -f "$CLAUDE_JSON" ]; then
     cp "$CLAUDE_JSON" "$CLAUDE_JSON.backup"
     jq -s '.[0] + {mcpServers: ((.[1].mcpServers // {}) + (.[2].mcpServers // {}))}' "$CLAUDE_JSON" "$REPO_DIR/.claude.json" "$REPO_DIR/mcp.json" > "$CLAUDE_JSON.tmp"
