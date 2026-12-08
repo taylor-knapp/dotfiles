@@ -70,7 +70,7 @@ Everything is organized into topic directories. The file names control how each 
 - `rancher/`: Rancher Desktop install and PATH
 - `magnet/`: Window layout overrides and install
 - `renovate/`: Local configuration
-- `nono/`: [nono](https://nono.sh) agent sandbox with install, packs, and profiles. The profiles are `base`, `commercetools`, `nolabs-ai-claude`, `personal`, and `claude-code`. They are symlinked to `~/.config/nono/profiles`. `nono/claude-nono` launches Claude Code sandboxed, and `install.sh` links it to `~/.nono/bin/clno`. `nono/personal-init.sh` exports the AG MCP client secrets from the keystore. See `nono/TODO.md` for the features not yet ported.
+- `nono/`: [nono](https://nono.sh) agent sandbox with install, packs, and profiles. The profiles are `base`, `commercetools`, `nolabs-ai-claude`, `personal`, and `claude-code`. They are symlinked to `~/.config/nono/profiles`. `nono/claude-nono` launches Claude Code sandboxed, and `install.sh` links it to `~/.nono/bin/clno`. `nono/personal-init.sh` exports the AG MCP client secrets from the keystore. `nono/sync-nono.sh` (alias `sync-nono`) copies the topic to the uaa-shared repo.
 - `nono-legacy/`: The previous nono setup. It still holds the personal account launcher (`clp`), the `opencode-sandboxed` and `mcp` profiles, and `nonop`. Delete it after the port. Its `AGENTS.md` documents the profile gotchas.
 
 ### System

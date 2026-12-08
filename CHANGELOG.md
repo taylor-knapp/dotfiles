@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 
+- nono: Add `sync-nono`. `nono/sync-nono.sh` copies `nono/` to `~/code/ct/uaa-shared/taylor.knapp/nono`. It removes every excluded file from the destination, including `.env`, `personal-init.sh`, and `profiles/personal.jsonc`. Run `sync-nono -n` to preview the changes first.
+- nono: Remove `alias.zsh`, `path.zsh`, `TODO.md`, and the generated `profiles/nolabs-ai-claude.jsonc`. Run `sh install.sh` to regenerate the profile. Until then, the `claude-code` profile cannot extend it.
 - claude: The statusline `$` bar color follows budget pace, not the used percentage. Pace is the projected month-end spend as a percent of the budget: used percentage divided by the share of the month elapsed. The bar is green below 90%, yellow from 90% to 100%, and red above 100%. The month runs from 00:00 UTC on the 1st, the same time the budget resets.
 - claude: The statusline `blk` section shows the monthly oktapus budget as `$ [bar] Y%`. The percentage is `spent / (spent + remaining)`. The 5-hour block percentage and reset hours are removed. Over 90%, the section shows `♻️ oktapus budget reset` until the self reset is used. After that, it always shows `🙅‍♂️♻️`. A new background cache, `/tmp/claude/statusline-budget-cache.json`, refreshes every 300 seconds from `oktapus budget --json`.
 - claude: The statusline no longer shows the block cost in the costs row or the weekly spend amount in the fallback path.
