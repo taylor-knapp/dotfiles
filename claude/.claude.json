@@ -10,6 +10,14 @@
     "omai-atlassian:atlassian": {
       "type": "http",
       "url": "https://mcp.atlassian.com/v1/mcp"
+    },
+    "omai-slack-readonly:slack": {
+      "oauth": {
+        "callbackPort": 3118,
+        "clientId": "104881736709.12708361120470"
+      },
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
     }
   }
 }
