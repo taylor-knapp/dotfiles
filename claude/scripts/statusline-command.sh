@@ -169,12 +169,13 @@ esac
 # ==== Get repo name, branch, and worktree info ====
 # One rev-parse for all four values; --path-format applies to the options after it,
 # so reset it to default before --abbrev-ref. Output order matches the flag order.
+# The subshell cd replaces `git -C`, which the nono sandbox denies.
 {
     read -r git_common_dir
     read -r git_dir
     read -r git_toplevel
     read -r branch
-} <<<"$(git -C "$cwd" rev-parse \
+} <<<"$(cd "$cwd" && git rev-parse \
     --path-format=absolute --git-common-dir --git-dir --show-toplevel \
     --path-format=relative --abbrev-ref HEAD 2>/dev/null)"
 

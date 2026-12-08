@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+- claude: The statusline reads the git branch in a subshell after `cd "$cwd"`, not with `git -C`. The nono sandbox denies `git -C`, so sandboxed sessions showed `(unknown)` for the branch and the folder name for the repo.
 - nono: Add `sync-nono`. `nono/sync-nono.sh` copies `nono/` to `~/code/ct/uaa-shared/taylor.knapp/nono`. It removes every excluded file from the destination, including `.env`, `personal-init.sh`, and `profiles/personal.jsonc`. Run `sync-nono -n` to preview the changes first.
 - nono: Remove `alias.zsh`, `path.zsh`, `TODO.md`, and the generated `profiles/nolabs-ai-claude.jsonc`. Run `sh install.sh` to regenerate the profile. Until then, the `claude-code` profile cannot extend it.
 - claude: The statusline `$` bar color follows budget pace, not the used percentage. Pace is the projected month-end spend as a percent of the budget: used percentage divided by the share of the month elapsed. The bar is green below 90%, yellow from 90% to 100%, and red above 100%. The month runs from 00:00 UTC on the 1st, the same time the budget resets.
