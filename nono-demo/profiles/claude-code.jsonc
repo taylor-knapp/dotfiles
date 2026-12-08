@@ -8,10 +8,17 @@
   },
   "filesystem": {
     "allow": [
-      "/tmp/claude"
+      "/tmp/claude",
+      // Allow claude to download auto-update versions.
+      "~/.local/share/claude/versions"
     ],
     "deny": [
        "$HOME/.gnupg-claude"
      ]
+  },
+  "network": {
+    "allow_domain": [
+      "downloads.claude.ai"
+    ]
   }
 }
