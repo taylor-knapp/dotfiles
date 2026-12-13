@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+
+- nono: `nono/claude-nono` treats OMAI and CT_ROOT as optional. If `OMAI_SETTINGS` is not set in `nono/.env`, the script skips the `--settings` merge, the `--open-port` flag, and the `ANTHROPIC_AUTH_TOKEN` dummy token. If `CT_ROOT` is not set, the script skips the read grant for the full CT folder.
+
 ## 2026-12-08
 
 - claude: `claude/deploy.sh` merges `mcpServers` from `claude/.claude.json` and `claude/mcp.json` by server name. If `CLAUDE_CONFIG_DIR` is set, it writes the merged list to `$CLAUDE_CONFIG_DIR/.claude.json`. Otherwise, it writes to `~/.claude.json`. The merged list becomes the full `mcpServers` list. If a name exists in both files, the `mcp.json` entry wins. Servers that exist only in the target file are removed.

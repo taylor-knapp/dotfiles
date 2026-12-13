@@ -27,13 +27,19 @@ export GITHUB_TOKEN="$(security find-generic-password -s nono -a github_commerce
 # The agent runs outside the sandbox, so start it here; gpgconf --launch is a no-op when it is already up.
 GNUPGHOME="$HOME/.gnupg-claude" gpgconf --launch gpg-agent
 
+CLAUDE_ARGS=(--permission-mode auto)
+
 ###
-# OMAI settings are merged with claude settings via the --settings flag.
+# OMAI settings are optional. When OMAI_SETTINGS is set, they merge with claude settings via the --settings flag.
 # However, we need to tell nono (a) auth is handled via a token and (b) to open the port for the gateway URL.
-# (if we don't set the dummy token, nono automatiacally enables --allow-launch-services, which we don't want)
+# (if we don't set the dummy token, nono automatically enables --allow-launch-services, which we don't want)
 ###
-export ANTHROPIC_AUTH_TOKEN="ignored"
-AGATHA_PROXY_PORT="$(grep ANTHROPIC_BASE_URL "$OMAI_SETTINGS" | grep -oE ':[0-9]+' | tr -d ':')"
+if [ -n "${OMAI_SETTINGS:-}" ]; then
+  export ANTHROPIC_AUTH_TOKEN="ignored"
+  AGATHA_PROXY_PORT="$(grep ANTHROPIC_BASE_URL "$OMAI_SETTINGS" | grep -oE ':[0-9]+' | tr -d ':')"
+  NONO_ARGS+=(--open-port "$AGATHA_PROXY_PORT")
+  CLAUDE_ARGS+=(--settings "$OMAI_SETTINGS")
+fi
 
 
 ###
@@ -47,7 +53,9 @@ if common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
   main="$(dirname "$common")"
   [ -d "$main-worktrees" ] && NONO_ARGS+=(--allow "$main-worktrees")
   [ "$main" != "$(git rev-parse --show-toplevel)" ] && NONO_ARGS+=(--allow "$main")  # in a worktree
-  case "$main/" in "$CT_ROOT"/*) NONO_ARGS+=(--read "$CT_ROOT") ;; esac
+  if [ -n "${CT_ROOT:-}" ]; then
+    case "$main/" in "$CT_ROOT"/*) NONO_ARGS+=(--read "$CT_ROOT") ;; esac
+  fi
 fi
 
 # Optional machine-specific setup (gitignored). Sourced, so it can export env vars and append to NONO_ARGS.
@@ -57,6 +65,5 @@ fi
 bash "$NONO_DIR/disable-all-mcp.sh" "$PWD"
 
 exec nono run -p claude-code \
-  "${NONO_ARGS[@]}" \
-  --open-port $AGATHA_PROXY_PORT -- \
-  claude --permission-mode auto --settings "$OMAI_SETTINGS" "$@"
+  "${NONO_ARGS[@]}" -- \
+  claude "${CLAUDE_ARGS[@]}" "$@"
