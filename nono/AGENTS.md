@@ -40,4 +40,5 @@ After each profile change, run `nono profile validate` and `nono profile show`.
 ## Known gotchas
 
 - `env_credentials` resolve to phantoms (`nono_` + 64 hex) once any `command_policies.commands` entry is live. An empty `commands` map is fine. `agent-base` has a live `gpg` entry, so every profile that extends it gets phantoms. Tested with `mcp` plus one `gpg` entry: the sandbox saw 69 chars, not the real 76.
+- `gh` is not mediated, so its `git` child resolves to the `session` caller. Grant gh's git needs in `git.from.session.invocation_policy`. Adding `commands.gh` with `can_use: ["git"]` also needs a `gh.from.session` edge, or direct `gh` runs are denied.
 - The AG client secrets are exported by `claude-nono` from the keystore instead of `env_credentials`. Add a new AG account to the list in `claude-nono`, not to a profile.

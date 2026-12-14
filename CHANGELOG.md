@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- nono: The `git` command policy in `nono/profiles/base.jsonc` allows read-only `version`, `ls-remote`, `symbolic-ref`, `show-ref`, `for-each-ref`, `cat-file`, `config --get`, and `config --get-regexp`. `gh` runs `git` as a child process, and nono does not mediate `gh`, so these lookups now pass for `gh pr create`. `git push` stays denied. Start a new sandbox session for the change to apply.
 - nono: The `personal` profile allows read and write access to `$HOME/code/notes/notes`. Start a new sandbox session for the change to apply. The sandbox loads the profile only at start.
 
 ## 2026-12-09
