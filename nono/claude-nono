@@ -1,17 +1,25 @@
 #!/bin/bash
-# Start Claude Code sandboxed by nono. All arguments pass through to claude.
+# Start Claude Code sandboxed by nono. All arguments pass through to claude, except --no-sandbox,
+# which runs claude without nono. The omai and other setup still runs in that mode.
 
 set -euo pipefail
 
 # Resolve the script's real directory, so the .env file is found through symlinks.
 NONO_DIR="$(dirname "$(realpath "$0")")"
 
-# Load machine-specific values from .env, and export any required 
+# Load machine-specific values from .env, and export any required
 # for nono and claude to work at runtime.
 [ -f "$NONO_DIR/.env" ] || { echo "missing $NONO_DIR/.env (copy .env.template)" >&2; exit 1; }
 set -a; . "$NONO_DIR/.env"; set +a
 # Annoyingly, nono won't expand a generic env var so we have to export it specifically.
 export GIT_CONFIG_VALUE_6=$GIT_SIGNING_KEY
+
+# --no-sandbox runs claude without nono. Every other argument passes through to claude.
+NO_SANDBOX=0
+PASS_ARGS=()
+for arg in "$@"; do
+  if [ "$arg" = "--no-sandbox" ]; then NO_SANDBOX=1; else PASS_ARGS+=("$arg"); fi
+done
 
 NONO_ARGS=(--trust-proxy-ca --allow-cwd --credential github)  # proxy CA in keychain -> Go CLIs (gh) trust it
 
@@ -20,7 +28,10 @@ if [ -n "${NONO_LOG_FILE:-}" ]; then NONO_ARGS+=(-vvv); fi
 
 #### REQUIRES SETUP ####
 # Export the github token, which nono will inject into any github requests.
-export GITHUB_TOKEN="$(security find-generic-password -s nono -a github_commercetools -w 2>/dev/null || true)"
+# Without nono, skip the export. Otherwise the raw token reaches the Claude environment.
+if [ "$NO_SANDBOX" -eq 0 ]; then
+  export GITHUB_TOKEN="$(security find-generic-password -s nono -a github_commercetools -w 2>/dev/null || true)"
+fi
 
 #### REQUIRES SETUP ####
 # Commit signing reaches gpg-agent through the sandbox socket in ~/.gnupg-claude (agent-base git.session env).
@@ -49,7 +60,7 @@ fi
 # 3. If the current directory is a worktree, grant nono read access to the main repo.
 # 4. If the main repo is inside $CT_ROOT, grant nono read access to $CT_ROOT.
 ###
-if common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+if [ "$NO_SANDBOX" -eq 0 ] && common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
   main="$(dirname "$common")"
   [ -d "$main-worktrees" ] && NONO_ARGS+=(--allow "$main-worktrees")
   [ "$main" != "$(git rev-parse --show-toplevel)" ] && NONO_ARGS+=(--allow "$main")  # in a worktree
@@ -64,6 +75,10 @@ fi
 # Turn off user-scope MCP servers for this project. Claude reads ~/.claude.json at startup, so this runs first.
 bash "$NONO_DIR/disable-all-mcp.sh" "$PWD"
 
+if [ "$NO_SANDBOX" -eq 1 ]; then
+  exec claude "${CLAUDE_ARGS[@]}" ${PASS_ARGS[@]+"${PASS_ARGS[@]}"}
+fi
+
 exec nono run -p claude-code \
   "${NONO_ARGS[@]}" -- \
-  claude "${CLAUDE_ARGS[@]}" "$@"
+  claude "${CLAUDE_ARGS[@]}" ${PASS_ARGS[@]+"${PASS_ARGS[@]}"}

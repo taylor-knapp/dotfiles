@@ -36,7 +36,7 @@
       "mcp__circleci__run_rollback_pipeline"
     ]
   },
-  "model": "haiku",
+  "model": "sonnet",
   "disableBundledSkills": true,
   "hooks": {
     "UserPromptSubmit": [

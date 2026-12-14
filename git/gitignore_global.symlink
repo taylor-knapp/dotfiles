@@ -25,3 +25,5 @@ test.*
 worktrees/
 # ignore worktree links configuration
 /.gwlinks
+
+**/.claude/settings.local.json

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14
+
+- nono: The `personal` profile allows read and write access to `$HOME/code/notes/notes`. Start a new sandbox session for the change to apply. The sandbox loads the profile only at start.
+
+## 2026-12-09
+
+- nono: `nono/claude-nono` accepts `--no-sandbox`. The flag runs `claude` without `nono run`. The script still loads `.env`, exports the git signing values, merges the omai settings, and runs `disable-all-mcp.sh`. Without the flag, the GitHub token is not exported, so Claude does not see the raw token. Use `gh` auth from the keychain in this mode.
+
 ## 2026-12-12
 
 - nono: `nono/claude-nono` treats OMAI and CT_ROOT as optional. If `OMAI_SETTINGS` is not set in `nono/.env`, the script skips the `--settings` merge, the `--open-port` flag, and the `ANTHROPIC_AUTH_TOKEN` dummy token. If `CT_ROOT` is not set, the script skips the read grant for the full CT folder.
@@ -78,7 +86,7 @@
 
 - nono: `opencode-sandboxed` gives read access to `~/.claude/skills`. OpenCode loads Claude Code skills from that directory. So `ocn` now has the skills in `claude/skills/`.
 - opencode: Add the `opencode/` topic. `install.sh` installs OpenCode with Homebrew. `ocn` (`opencode/opencode-nono`) runs the OpenCode server and the TUI inside one nono sandbox with the new `opencode-sandboxed` profile. The server is `opencode serve` on a free port in the range 10900 to 10999. The TUI connects with `--server`. A random per-session password protects the server. It does not use `--standalone`. That flag binds a random port, and the sandbox proxy denies the TUI connection with `EPERM`. The wrapper adds the same worktree grants, GitHub credential, and repo-local `.nono.json` as `cln`. Wrappers for a tool now live in that tool's topic, not in `nono/`.
-- opencode: `ocn` loads `opencode/omai` through `OPENCODE_CONFIG_DIR`. That folder holds the OpenCode config and skills from omai. `ocn` also opens the oktapus forward proxy port (`OKTAPUS_LISTEN`, default `8765`). It limits OpenCode to the omai `ct-gateway` and `ct-gateway-gemini` providers. It sets this with `enabled_providers` through `OPENCODE_CONFIG_CONTENT`, which hides the free Zen models. `ocn --no-omai` skips all of this. The `opencode` provider rendering needs omai 0.8.0 or newer.
+- opencode: `ocn` loads `opencode/omai` through `OPENCODE_CONFIG_DIR`. That folder holds the OpenCode files and skills from omai. `ocn` also opens the oktapus forward proxy port (`OKTAPUS_LISTEN`, default `8765`). It limits OpenCode to the omai `ct-gateway` and `ct-gateway-gemini` providers. It sets this with `enabled_providers` through `OPENCODE_CONFIG_CONTENT`, which hides the free Zen models. `ocn --no-omai` skips all of this. The `opencode` provider rendering needs omai 0.8.0 or newer.
 - nono: `opencode-sandboxed` gives read and write access to the oktapus data directory (`~/Library/Application Support/oktapus`). It also allows `commercetools.okta.com`. The agatha MCP server (`oktapus mcp`) needs both to read and refresh the Okta token.
 - nono: Add the `opencode-sandboxed` profile. It extends the `nolabs-ai/opencode` pack profile, `agent-extended`, and `mcp`. It also allows `opencode.ai` and `models.dev`.
 

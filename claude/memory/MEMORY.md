@@ -1,0 +1,1 @@
+- [Screen capture with ffmpeg](screen-capture-ffmpeg.md): how to capture one macOS app window. Brave fails with screencapture -l.
